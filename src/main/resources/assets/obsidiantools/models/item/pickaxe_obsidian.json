@@ -1,6 +1,6 @@
 {
-  "parent": "item/generated",
+  "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "obsidiantools:items/pickaxe_obsidian"
+    "layer0": "obsidiantools:item/pickaxe_obsidian"
   }
 }

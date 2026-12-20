@@ -3,45 +3,45 @@ package com.rjpurse.obsidiantools.block;
 import com.rjpurse.obsidiantools.ObsidianTools;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ObsidianBlocks {
-    public static final DeferredRegister<Block> BLOCKS =
-            DeferredRegister.create(ForgeRegistries.BLOCKS, ObsidianTools.MOD_ID);
+    public static final DeferredRegister.Blocks BLOCKS =
+            DeferredRegister.createBlocks(ObsidianTools.MOD_ID);
 
-    public static final RegistryObject<Block> OBSIDIAN_BRICK = BLOCKS.register(
+    public static final DeferredBlock<Block> OBSIDIAN_BRICK = BLOCKS.registerSimpleBlock(
             "obsidian_brick",
-            () -> new Block(BlockBehaviour.Properties.of()
+            props -> props
                     .mapColor(MapColor.COLOR_BLACK)
                     .instrument(NoteBlockInstrument.BASEDRUM)
                     .requiresCorrectToolForDrops()
                     .strength(50.0F, 1200.0F)
-                    .sound(SoundType.STONE))
+                    .sound(BlockSoundSets.STONE)
     );
 
-    public static final RegistryObject<Block> OBSIDIAN_FURNACE = BLOCKS.register(
+    public static final DeferredBlock<ObsidianFurnaceBlock> OBSIDIAN_FURNACE = BLOCKS.registerBlock(
             "obsidian_furnace",
-            () -> new ObsidianFurnaceBlock(BlockBehaviour.Properties.of()
+            ObsidianFurnaceBlock::new,
+            props -> props
                     .mapColor(MapColor.COLOR_BLACK)
                     .instrument(NoteBlockInstrument.BASEDRUM)
                     .requiresCorrectToolForDrops()
                     .strength(5.0F, 1200.0F)
-                    .lightLevel(state -> state.getValue(AbstractFurnaceBlock.LIT) ? 13 : 0))
+                    .lightLevel(state -> state.getValue(AbstractFurnaceBlock.LIT) ? 13 : 0)
     );
 
-    public static final RegistryObject<Block> PIPE = BLOCKS.register(
+    public static final DeferredBlock<PipeBlock> PIPE = BLOCKS.registerBlock(
             "pipe",
-            () -> new PipeBlock(BlockBehaviour.Properties.of()
+            PipeBlock::new,
+            props -> props
                     .mapColor(MapColor.METAL)
                     .strength(2.0F, 6.0F)
                     .noOcclusion()
-                    .sound(SoundType.METAL))
+                    .sound(BlockSoundSets.METAL)
     );
 
     private ObsidianBlocks() {

@@ -3,15 +3,16 @@ package com.rjpurse.obsidiantools.blockentity;
 import com.rjpurse.obsidiantools.menu.ObsidianFurnaceMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class ObsidianFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
-    private static final int SPEED_MULTIPLIER = 4;
+    private static final float SPEED_MULTIPLIER = 4.0F;
 
     public ObsidianFurnaceBlockEntity(BlockPos pos, BlockState state) {
         super(ObsidianBlockEntities.OBSIDIAN_FURNACE.get(), pos, state, RecipeType.SMELTING);
@@ -27,22 +28,8 @@ public class ObsidianFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
         return new ObsidianFurnaceMenu(containerId, playerInventory, this, this.dataAccess);
     }
 
-    public static void serverTick(
-            Level level,
-            BlockPos pos,
-            BlockState state,
-            ObsidianFurnaceBlockEntity blockEntity
-    ) {
-        int totalBefore = blockEntity.dataAccess.get(3);
-        if (totalBefore > 50) {
-            blockEntity.dataAccess.set(3, Math.max(1, totalBefore / SPEED_MULTIPLIER));
-        }
-
-        AbstractFurnaceBlockEntity.serverTick(level, pos, state, blockEntity);
-
-        int totalAfter = blockEntity.dataAccess.get(3);
-        if (totalAfter > 50) {
-            blockEntity.dataAccess.set(3, Math.max(1, totalAfter / SPEED_MULTIPLIER));
-        }
+    @Override
+    protected float getSpeedMultiplier(ServerLevel level, ItemStack fuelItem) {
+        return super.getSpeedMultiplier(level, fuelItem) * SPEED_MULTIPLIER;
     }
 }

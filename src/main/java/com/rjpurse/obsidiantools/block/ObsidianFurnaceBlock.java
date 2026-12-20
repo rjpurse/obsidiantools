@@ -2,7 +2,6 @@ package com.rjpurse.obsidiantools.block;
 
 import com.rjpurse.obsidiantools.blockentity.ObsidianBlockEntities;
 import com.rjpurse.obsidiantools.blockentity.ObsidianFurnaceBlockEntity;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -18,6 +17,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 public class ObsidianFurnaceBlock extends AbstractFurnaceBlock {
     public ObsidianFurnaceBlock(Properties properties) {
@@ -29,18 +29,11 @@ public class ObsidianFurnaceBlock extends AbstractFurnaceBlock {
         return new ObsidianFurnaceBlockEntity(pos, state);
     }
 
-    @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> blockEntityType
     ) {
-        return level.isClientSide
-                ? null
-                : createTickerHelper(
-                        blockEntityType,
-                        ObsidianBlockEntities.OBSIDIAN_FURNACE.get(),
-                        ObsidianFurnaceBlockEntity::serverTick
-                );
+        return createFurnaceTicker(level, blockEntityType, ObsidianBlockEntities.OBSIDIAN_FURNACE.get());
     }
 
     @Override

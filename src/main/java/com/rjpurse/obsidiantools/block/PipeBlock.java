@@ -2,16 +2,18 @@ package com.rjpurse.obsidiantools.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
 public class PipeBlock extends net.minecraft.world.level.block.PipeBlock {
     public PipeBlock(Properties properties) {
-        super(0.15625F, properties);
+        super(5.0F, properties);
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(NORTH, false)
                 .setValue(EAST, false)
@@ -41,15 +43,17 @@ public class PipeBlock extends net.minecraft.world.level.block.PipeBlock {
     }
 
     @Override
-    public BlockState updateShape(
+    protected BlockState updateShape(
             BlockState state,
-            Direction direction,
-            BlockState neighborState,
-            LevelAccessor level,
+            LevelReader level,
+            ScheduledTickAccess ticks,
             BlockPos pos,
-            BlockPos neighborPos
+            Direction directionToNeighbour,
+            BlockPos neighbourPos,
+            BlockState neighbourState,
+            RandomSource random
     ) {
-        return state.setValue(PROPERTY_BY_DIRECTION.get(direction), connectsTo(neighborState));
+        return state.setValue(PROPERTY_BY_DIRECTION.get(directionToNeighbour), connectsTo(neighbourState));
     }
 
     @Override

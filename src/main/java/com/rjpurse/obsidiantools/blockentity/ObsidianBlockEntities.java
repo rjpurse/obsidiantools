@@ -2,22 +2,22 @@ package com.rjpurse.obsidiantools.blockentity;
 
 import com.rjpurse.obsidiantools.ObsidianTools;
 import com.rjpurse.obsidiantools.block.ObsidianBlocks;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ObsidianBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
-            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, ObsidianTools.MOD_ID);
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ObsidianTools.MOD_ID);
 
-    public static final RegistryObject<BlockEntityType<ObsidianFurnaceBlockEntity>> OBSIDIAN_FURNACE =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ObsidianFurnaceBlockEntity>> OBSIDIAN_FURNACE =
             BLOCK_ENTITIES.register(
                     "obsidian_furnace",
-                    () -> BlockEntityType.Builder.of(
+                    () -> new BlockEntityType<>(
                             ObsidianFurnaceBlockEntity::new,
                             ObsidianBlocks.OBSIDIAN_FURNACE.get()
-                    ).build(null)
+                    )
             );
 
     private ObsidianBlockEntities() {

@@ -6,14 +6,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ObsidianCreativeTabs {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ObsidianTools.MOD_ID);
 
-    public static final RegistryObject<CreativeModeTab> OBSIDIAN_TOOLS_TAB =
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> OBSIDIAN_TOOLS_TAB =
             CREATIVE_MODE_TABS.register("obsidiantools", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.obsidiantools"))
                     .icon(() -> new ItemStack(Blocks.OBSIDIAN))

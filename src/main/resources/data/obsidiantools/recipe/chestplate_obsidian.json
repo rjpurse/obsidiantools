@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "O O",
+    "OOO",
+    "OOO"
+  ],
+  "key": {
+    "O": "obsidiantools:ingot_obsidian"
+  },
+  "result": {
+    "id": "obsidiantools:chestplate_obsidian"
+  }
+}

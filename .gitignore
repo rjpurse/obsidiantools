@@ -1,22 +1,24 @@
-#eclipse
+# Eclipse
 .project
 .classpath
 .metadata
+.settings
 org.*
-bin
+bin/
+*.launch
 
-#idea
+# IntelliJ IDEA
 *.iml
 *.ipr
 *.iws
-.idea
-out
+.idea/
+out/
 
-#gradle
-build
-.gradle
+# Gradle
+build/
+.gradle/
 
-#runtime
-run
-
-/eclipse
+# Minecraft runtime
+run/
+logs/
+/eclipse/

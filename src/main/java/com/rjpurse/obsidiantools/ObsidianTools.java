@@ -1,84 +1,69 @@
 package com.rjpurse.obsidiantools;
 
-import net.minecraft.creativetab.CreativeTabs;
-import com.rjpurse.obsidiantools.armor.ObsidianArmor;
-import com.rjpurse.obsidiantools.blocks.ObsidianBlocks;
-import com.rjpurse.obsidiantools.handler.GuiHandler;
-import com.rjpurse.obsidiantools.items.ObsidianItems;
-import com.rjpurse.obsidiantools.tileentity.TileEntityObsidianFurnace;
-import com.rjpurse.obsidiantools.tileentity.TileEntityPipe;
+import com.mojang.logging.LogUtils;
+import com.rjpurse.obsidiantools.block.ObsidianBlocks;
+import com.rjpurse.obsidiantools.blockentity.ObsidianBlockEntities;
+import com.rjpurse.obsidiantools.client.ObsidianFurnaceScreen;
+import com.rjpurse.obsidiantools.item.ObsidianCreativeTabs;
+import com.rjpurse.obsidiantools.item.ObsidianItems;
+import com.rjpurse.obsidiantools.menu.ObsidianMenus;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.slf4j.Logger;
 
-import cpw.mods.fml.common.Mod;
-import cpw.mods.fml.common.Mod.EventHandler;
-import cpw.mods.fml.common.Mod.Instance;
-import cpw.mods.fml.common.SidedProxy;
-import cpw.mods.fml.common.event.FMLInitializationEvent;
-import cpw.mods.fml.common.event.FMLPostInitializationEvent;
-import cpw.mods.fml.common.event.FMLPreInitializationEvent;
-import cpw.mods.fml.common.network.NetworkRegistry;
-import cpw.mods.fml.common.registry.GameRegistry;
-
-@Mod(modid=ObsidianTools.MODID, version=ObsidianTools.VERSION)
+@Mod(ObsidianTools.MOD_ID)
 public class ObsidianTools {
-	
-	public static final String MODID = "obsidiantools";
-	//public static final String NAME = "Obsidian Tools";
-	public static final String VERSION = "1.0.2";
-	
-	 
-	public static final int guiIDObsidianFurnace = 0;
+    public static final String MOD_ID = "obsidiantools";
+    public static final Logger LOGGER = LogUtils.getLogger();
 
-	//TODO Move to separate package and class
-	public static CreativeTabs tabObsidianTools = new CreativeTabObsidianTools(MODID);
-			
+    public ObsidianTools() {
+        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
-    @Instance
-	public static ObsidianTools instance;
+        ObsidianBlocks.BLOCKS.register(modEventBus);
+        ObsidianItems.ITEMS.register(modEventBus);
+        ObsidianBlockEntities.BLOCK_ENTITIES.register(modEventBus);
+        ObsidianMenus.MENUS.register(modEventBus);
+        ObsidianCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
 
-    @SidedProxy(clientSide="com.rjpurse.obsidiantools.ClientProxy", 
-    		serverSide="com.rjpurse.obsidiantools.CommonProxy")
-    public static CommonProxy proxy;
-    
-    
-	@EventHandler
-	public void preInit(FMLPreInitializationEvent event) {
+        modEventBus.addListener(this::addCreative);
+    }
 
-		ObsidianItems.initializeObsidianItems();
-		ObsidianArmor.initializeObsidianArmor();
-		ObsidianBlocks.initializeObsidianBlocks();
-		
-	}
-	
-	@EventHandler
-	public void init(FMLInitializationEvent event) {
-		
-		NetworkRegistry.INSTANCE.registerGuiHandler(ObsidianTools.instance, new GuiHandler());
-		
-		GameRegistry.registerTileEntity(TileEntityObsidianFurnace.class, "tileEntityObsidianFurnace");
-		GameRegistry.registerTileEntity(TileEntityPipe.class, "tileEntityPipe");
-		
-		
-		ObsidianItems.registerObsidianItems();
-		ObsidianItems.registerCraftingRecipies();
-				
-		ObsidianArmor.registerObsidianArmorItems();
-		ObsidianArmor.registerObsidianArmorRecipies();
-		
-		ObsidianBlocks.registerObsidianBlocks();
-		ObsidianBlocks.registerCraftingRecipies();
-		
-		proxy.registerProxies();
-		
-	}
-	
-	@EventHandler
-	public void postInit(FMLPostInitializationEvent event) {
-		// Stub Method
-	}
-	
-	
-	
+    private void addCreative(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
+            event.accept(ObsidianItems.INGOT_OBSIDIAN);
+        } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            event.accept(ObsidianItems.SHOVEL_OBSIDIAN);
+            event.accept(ObsidianItems.PICKAXE_OBSIDIAN);
+            event.accept(ObsidianItems.AXE_OBSIDIAN);
+            event.accept(ObsidianItems.HOE_OBSIDIAN);
+        } else if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+            event.accept(ObsidianItems.SWORD_OBSIDIAN);
+            event.accept(ObsidianItems.AXE_OBSIDIAN);
+            event.accept(ObsidianItems.HELMET_OBSIDIAN);
+            event.accept(ObsidianItems.CHESTPLATE_OBSIDIAN);
+            event.accept(ObsidianItems.LEGGINGS_OBSIDIAN);
+            event.accept(ObsidianItems.BOOTS_OBSIDIAN);
+        } else if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
+            event.accept(ObsidianItems.OBSIDIAN_BRICK);
+        } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            event.accept(ObsidianItems.OBSIDIAN_FURNACE);
+            event.accept(ObsidianItems.PIPE);
+        }
+    }
 
-	
+    @Mod.EventBusSubscriber(modid = MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    public static class ClientModEvents {
+        @SubscribeEvent
+        public static void onClientSetup(FMLClientSetupEvent event) {
+            event.enqueueWork(() ->
+                    MenuScreens.register(ObsidianMenus.OBSIDIAN_FURNACE.get(), ObsidianFurnaceScreen::new));
+        }
+    }
 }
-

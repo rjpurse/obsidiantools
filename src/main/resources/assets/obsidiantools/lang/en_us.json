@@ -1,0 +1,17 @@
+{
+  "itemGroup.obsidiantools": "Obsidian Tools",
+  "container.obsidiantools.obsidian_furnace": "Obsidian Furnace",
+  "block.obsidiantools.obsidian_brick": "Obsidian Bricks",
+  "block.obsidiantools.obsidian_furnace": "Obsidian Furnace",
+  "block.obsidiantools.pipe": "Pipe",
+  "item.obsidiantools.ingot_obsidian": "Obsidian Ingot",
+  "item.obsidiantools.sword_obsidian": "Obsidian Sword",
+  "item.obsidiantools.pickaxe_obsidian": "Obsidian Pickaxe",
+  "item.obsidiantools.axe_obsidian": "Obsidian Axe",
+  "item.obsidiantools.shovel_obsidian": "Obsidian Shovel",
+  "item.obsidiantools.hoe_obsidian": "Obsidian Hoe",
+  "item.obsidiantools.helmet_obsidian": "Obsidian Helmet",
+  "item.obsidiantools.chestplate_obsidian": "Obsidian Chestplate",
+  "item.obsidiantools.leggings_obsidian": "Obsidian Leggings",
+  "item.obsidiantools.boots_obsidian": "Obsidian Boots"
+}

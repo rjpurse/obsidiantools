@@ -1,6 +1,6 @@
 {
-  "parent": "item/generated",
+  "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "obsidiantools:items/axe_obsidian"
+    "layer0": "obsidiantools:item/axe_obsidian"
   }
 }

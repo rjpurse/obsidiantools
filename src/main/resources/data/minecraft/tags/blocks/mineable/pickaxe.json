@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "obsidiantools:obsidian_brick",
+    "obsidiantools:obsidian_furnace",
+    "obsidiantools:pipe"
+  ]
+}

@@ -1,0 +1,123 @@
+name: Build
+
+# Builds Obsidian Tools (NeoForge, Minecraft 1.20.1) on every push and pull request,
+# uploads the mod JAR as a workflow artifact, and creates a GitHub Release when a
+# version tag (v*) is pushed. No CurseForge, Modrinth, or other third-party publishing.
+
+on:
+  push:
+    branches:
+      - '**'
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+# Least privilege by default; only the tag release job gets write access.
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build (Java 17, MC 1.20.1)
+    runs-on: ubuntu-latest
+    outputs:
+      artifact_name: ${{ steps.package.outputs.artifact_name }}
+      jar_name: ${{ steps.package.outputs.jar_name }}
+      mc_version: ${{ steps.props.outputs.mc_version }}
+      mod_version: ${{ steps.props.outputs.mod_version }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Read mod properties
+        id: props
+        run: |
+          prop() { grep -E "^$1=" gradle.properties | head -n1 | cut -d= -f2- | tr -d '\r' | xargs; }
+          echo "mod_id=$(prop mod_id)" >> "$GITHUB_OUTPUT"
+          echo "mod_version=$(prop mod_version)" >> "$GITHUB_OUTPUT"
+          echo "mc_version=$(prop minecraft_version)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.14.9
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build with Gradle
+        run: ./gradlew build --stacktrace
+
+      - name: Package versioned JAR
+        id: package
+        run: |
+          mod_id="${{ steps.props.outputs.mod_id }}"
+          mod_version="${{ steps.props.outputs.mod_version }}"
+          mc_version="${{ steps.props.outputs.mc_version }}"
+          mkdir -p dist
+          shopt -s nullglob
+          jars=()
+          for f in build/libs/*.jar; do
+            case "$f" in
+              *-sources.jar|*-javadoc.jar|*-dev.jar|*-slim.jar) ;;
+              *) jars+=("$f") ;;
+            esac
+          done
+          if [ "${#jars[@]}" -ne 1 ]; then
+            echo "::error::Expected exactly one mod JAR in build/libs, found ${#jars[@]}"
+            ls -la build/libs || true
+            exit 1
+          fi
+          jar_name="${mod_id}-${mod_version}-neoforge-${mc_version}.jar"
+          cp "${jars[0]}" "dist/${jar_name}"
+          ls -la build/libs dist
+          echo "jar_name=${jar_name}" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=${mod_id}-${mod_version}-neoforge-${mc_version}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package.outputs.artifact_name }}
+          path: dist/*.jar
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: GitHub Release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download built JAR
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact_name }}
+          path: dist
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          MC_VERSION: ${{ needs.build.outputs.mc_version }}
+        run: |
+          ls -la dist
+          args=(--title "Obsidian Tools ${TAG} (NeoForge ${MC_VERSION})" --generate-notes --verify-tag)
+          case "$TAG" in
+            *-alpha*|*-beta*|*-rc*) args+=(--prerelease) ;;
+          esac
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.jar --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" dist/*.jar --repo "$GITHUB_REPOSITORY" "${args[@]}"
+          fi
